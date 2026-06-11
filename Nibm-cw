@@ -1,0 +1,13 @@
+# Initialize and create your workflow directories locally
+mkdir -p .github/workflows
+
+# Create the file and open it to paste your pipeline YAML script
+nano .github/workflows/deploy.yml
+
+# Stage, commit, and push everything to GitHub
+git init
+git add .
+git commit -m "feat: setup automation pipeline"
+git branch -M main
+git remote add origin git@github.com:2001pathum/HNDNE-Cloud-Computing-CW.git
+git push -u origin main
