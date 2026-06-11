@@ -1,0 +1,57 @@
+name: Production Deployment Pipeline
+
+# Trigger this pipeline automatically whenever code is merged or pushed to main
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Automated Deploy to AWS EC2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository Source Code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Web Server 1
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_1_IP }}
+          username: ec2-user
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            echo "Successfully connected to Web Server 1 via SSH"
+            cd /usr/share/nginx/html || exit 1
+            
+            # Initialize git if it's a fresh server directory, otherwise pull modifications
+            if [ ! -d ".git" ]; then
+              sudo git clone https://github.com/${{ github.repository }}.git .
+            else
+              sudo git pull origin main
+            fi
+            
+            sudo systemctl restart nginx
+            echo "Web Server 1 successfully updated!"
+
+      - name: Deploy to Web Server 2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_2_IP }}
+          username: ec2-user
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            echo "Successfully connected to Web Server 2 via SSH"
+            cd /usr/share/nginx/html || exit 1
+            
+            if [ ! -d ".git" ]; then
+              sudo git clone https://github.com/${{ github.repository }}.git .
+            else
+              sudo git pull origin main
+            fi
+            
+            sudo systemctl restart nginx
+            echo "Web Server 2 successfully updated!"
